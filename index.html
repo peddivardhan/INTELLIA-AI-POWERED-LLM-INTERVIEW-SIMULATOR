@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Intelligent Interview Simulator with real-time feedback.">
+    <title>SV InterviewMate | Elevate Your Career</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- HTML2PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Google Generative AI -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+
+    <!-- PDF.js for CV Extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- DOMAIN SELECTION SCREEN -->
+        <main id="setup-screen" class="screen active">
+            <div class="intellia-logo-container">
+                <div class="intellia-symbol">
+                    <div class="orbit-ring outer"></div>
+                    <div class="orbit-ring inner"></div>
+                    <div class="lines">
+                        <div class="line l1"></div>
+                        <div class="line l2"></div>
+                        <div class="line l3"></div>
+                        <div class="line l4"></div>
+                        <div class="line l5"></div>
+                        <div class="line l6"></div>
+                    </div>
+                    <div class="dots">
+                        <div class="dot-wrapper w1"><div class="dot"></div></div>
+                        <div class="dot-wrapper w2"><div class="dot"></div></div>
+                        <div class="dot-wrapper w3"><div class="dot"></div></div>
+                        <div class="dot-wrapper w4"><div class="dot"></div></div>
+                        <div class="dot-wrapper w5"><div class="dot"></div></div>
+                        <div class="dot-wrapper w6"><div class="dot"></div></div>
+                    </div>
+                    <div class="center-circle">
+                        <span class="center-i">I</span>
+                    </div>
+                </div>
+                <div class="intellia-wordmark">INTELLIA</div>
+                <div class="intellia-subtitle">AI &middot; INTERVIEW &middot; INTELLIGENCE</div>
+            </div>
+
+            <div class="glass-card setup-card">
+                <h2>Configure Your Session</h2>
+
+                <div class="form-group">
+                    <label for="role-input">💻 Target Role</label>
+                    <select id="role-input" class="modern-select">
+                        <option value="" disabled selected>Select a role...</option>
+                        <option value="Frontend Developer">Frontend Developer</option>
+                        <option value="Backend Developer">Backend Developer</option>
+                        <option value="Full Stack Developer">Full Stack Developer</option>
+                        <option value="Software Engineer">Software Engineer</option>
+                        <option value="Data Scientist">Data Scientist</option>
+                        <option value="AI/ML Engineer">AI/ML Engineer</option>
+                        <option value="DevOps Engineer">DevOps Engineer</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input type="text" id="custom-role-input" class="modern-input hidden"
+                        placeholder="Enter custom role..." style="margin-top: 0.5rem;">
+                    <div id="role-error" class="error-text hidden"
+                        style="color: var(--danger-color); font-size: 0.85rem; margin-top: 0.25rem;">Please select a
+                        role.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="company-type-input">🏢 Company Type</label>
+                    <select id="company-type-input" class="modern-select">
+                        <option value="" disabled selected>Select company type...</option>
+                        <option value="Product-Based Company">Product-Based Company</option>
+                        <option value="Startup">Startup</option>
+                        <option value="Service-Based Company">Service-Based Company</option>
+                    </select>
+                    <div id="company-type-error" class="error-text hidden"
+                        style="color: var(--danger-color); font-size: 0.85rem; margin-top: 0.25rem;">Please select a
+                        company type.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="company-input">⭐ Target Company (Optional)</label>
+                    <select id="company-input" class="modern-select">
+                        <option value="">Any / General</option>
+                        <option value="Google">Google</option>
+                        <option value="Amazon">Amazon</option>
+                        <option value="Microsoft">Microsoft</option>
+                        <option value="Flipkart">Flipkart</option>
+                        <option value="Infosys">Infosys</option>
+                        <option value="TCS">TCS</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cv-upload">📄 Upload CV (PDF) <span id="cv-filename" class="hint"
+                            style="margin-left:0.5rem; color:var(--primary-color);"></span></label>
+                    <input type="file" id="cv-upload" class="modern-input file-input" accept=".pdf">
+                    <div id="cv-error" class="error-text hidden"
+                        style="color: var(--danger-color); font-size: 0.85rem; margin-top: 0.25rem;">Please upload a CV.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Difficulty Level</label>
+                    <div class="difficulty-toggle">
+                        <input type="radio" id="diff-easy" name="difficulty" value="Easy" checked>
+                        <label for="diff-easy">Easy</label>
+
+                        <input type="radio" id="diff-medium" name="difficulty" value="Medium">
+                        <label for="diff-medium">Medium</label>
+
+                        <input type="radio" id="diff-hard" name="difficulty" value="Hard">
+                        <label for="diff-hard">Hard</label>
+                    </div>
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+                    <input type="checkbox" id="timed-mode-toggle"
+                        style="width: 1.2rem; height: 1.2rem; cursor: pointer;">
+                    <label for="timed-mode-toggle"
+                        style="margin: 0; cursor: pointer; color: var(--text-secondary);">Enable Timed Mode (60s per
+                        answer)</label>
+                </div>
+
+                <button id="start-interview-btn" class="primary-btn">
+                    Review Summary
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </main>
+
+        <!-- SUMMARY SCREEN -->
+        <main id="summary-screen" class="screen hidden">
+            <header class="app-header">
+                <h1>Session Summary</h1>
+                <p>Review your interview configuration before starting.</p>
+            </header>
+            <div class="glass-card setup-card">
+                <h2>Pre-Interview Details</h2>
+                <ul class="summary-list" style="list-style: none; padding: 0; margin-bottom: 2rem; text-align: left;">
+                    <li
+                        style="margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; justify-content: space-between;">
+                        <span><strong>💻 Target Role:</strong> <span id="summary-role"
+                                style="color: var(--primary-color);"></span></span>
+                        <button class="edit-btn" data-target="role-input"
+                            style="background:none; border:none; cursor:pointer; color:var(--text-secondary); font-size:1.2rem;">✏️</button>
+                    </li>
+                    <li
+                        style="margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; justify-content: space-between;">
+                        <span><strong>🏢 Company Type:</strong> <span id="summary-company-type"
+                                style="color: var(--primary-color);"></span></span>
+                        <button class="edit-btn" data-target="company-type-input"
+                            style="background:none; border:none; cursor:pointer; color:var(--text-secondary); font-size:1.2rem;">✏️</button>
+                    </li>
+                    <li
+                        style="margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; justify-content: space-between;">
+                        <span><strong>⭐ Target Company:</strong> <span id="summary-company-name"
+                                style="color: var(--primary-color);"></span></span>
+                        <button class="edit-btn" data-target="company-input"
+                            style="background:none; border:none; cursor:pointer; color:var(--text-secondary); font-size:1.2rem;">✏️</button>
+                    </li>
+                    <li
+                        style="margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; justify-content: space-between;">
+                        <span><strong>🎯 Difficulty:</strong> <span id="summary-difficulty"
+                                style="color: var(--primary-color);"></span></span>
+                    </li>
+                </ul>
+
+                <div id="cv-insights-section" class="hidden"
+                    style="margin-bottom: 1.5rem; text-align: left; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
+                    <h3 style="margin-bottom: 0.75rem; font-size: 1.1rem;">📄 Extracted CV Insights</h3>
+                    <div style="margin-bottom: 0.75rem;"><strong>Skills:</strong>
+                        <div id="insight-skills"
+                            style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem;"></div>
+                    </div>
+                    <div style="margin-bottom: 0.75rem;"><strong>Top Projects:</strong>
+                        <ul id="insight-projects" style="margin-top: 0.25rem; margin-left: 1.5rem; font-size: 0.95rem;">
+                        </ul>
+                    </div>
+                    <div><strong>Strengths:</strong>
+                        <p id="insight-strengths"
+                            style="margin-top: 0.25rem; color: var(--success-color); font-size: 0.95rem;"></p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button id="back-to-setup-btn" class="secondary-btn outline-btn">Back to Setup</button>
+                    <button id="confirm-summary-btn" class="primary-btn pulse-hover" style="flex: 1;">Confirm &
+                        Start</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- INTERVIEW FLOW SCREEN -->
+        <main id="interview-screen" class="screen hidden">
+            <header class="interview-header">
+                <div class="status-indicator">
+                    <span class="recording-dot pulse"></span>
+                    <span id="interview-status-text">Interviewer Active</span>
+                </div>
+                <div class="meta-info">
+                    <span id="display-domain">Domain</span> •
+                    <span id="display-difficulty">Level</span> •
+                    <span style="color: var(--primary-color); font-weight: 600;">Question <span
+                            id="display-question-count">1</span></span>
+                </div>
+            </header>
+
+            <div class="chat-container">
+                <!-- Question Bubble -->
+                <div class="message interviewer-message fade-in-up">
+                    <!-- ONLY CHANGE: mini orbital logo SVG replacing the plain "I" span -->
+                    <div class="avatar ai-avatar">
+                        <svg class="mini-orbital" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+                            <!-- Outer ring -->
+                            <circle cx="22" cy="22" r="20" fill="none" stroke="#22C55E" stroke-width="0.8" opacity="0.2" class="mini-ring-outer"/>
+                            <!-- Inner ring -->
+                            <circle cx="22" cy="22" r="13" fill="none" stroke="#22C55E" stroke-width="0.8" opacity="0.35" class="mini-ring-inner"/>
+                            <!-- Center fill -->
+                            <circle cx="22" cy="22" r="8" fill="#0a1f14"/>
+                            <!-- 6 connector lines -->
+                            <line x1="22" y1="22" x2="42" y2="22" stroke="#22C55E" stroke-width="0.6" opacity="0.3" class="mini-line"/>
+                            <line x1="22" y1="22" x2="32" y2="4.6" stroke="#22C55E" stroke-width="0.6" opacity="0.3" class="mini-line"/>
+                            <line x1="22" y1="22" x2="12" y2="4.6" stroke="#22C55E" stroke-width="0.6" opacity="0.3" class="mini-line"/>
+                            <line x1="22" y1="22" x2="2"  y2="22" stroke="#22C55E" stroke-width="0.6" opacity="0.3" class="mini-line"/>
+                            <line x1="22" y1="22" x2="12" y2="39.4" stroke="#22C55E" stroke-width="0.6" opacity="0.3" class="mini-line"/>
+                            <line x1="22" y1="22" x2="32" y2="39.4" stroke="#22C55E" stroke-width="0.6" opacity="0.3" class="mini-line"/>
+                            <!-- 6 orbit dots -->
+                            <circle cx="42" cy="22"   r="2" fill="#22C55E" class="mini-dot d1"/>
+                            <circle cx="32" cy="4.6"  r="2" fill="#22C55E" class="mini-dot d2"/>
+                            <circle cx="12" cy="4.6"  r="2" fill="#22C55E" class="mini-dot d3"/>
+                            <circle cx="2"  cy="22"   r="2" fill="#22C55E" class="mini-dot d4"/>
+                            <circle cx="12" cy="39.4" r="2" fill="#22C55E" class="mini-dot d5"/>
+                            <circle cx="32" cy="39.4" r="2" fill="#22C55E" class="mini-dot d6"/>
+                            <!-- Center I -->
+                            <text x="22" y="27" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#22C55E" class="mini-center-i">I</text>
+                        </svg>
+                    </div>
+                    <div class="message-content">
+                        <h3 class="message-sender">Interviewer</h3>
+                        <p id="current-question">Initializing interview question...</p>
+                    </div>
+                </div>
+
+                <!-- Answer Evaluation / Feedback Profile (Hidden initially) -->
+                <div id="feedback-section" class="feedback-card glass-card hidden">
+                    <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="score-badge" style="margin: 0;">
+                            <span id="feedback-score" class="score-value">0</span>/10
+                        </div>
+                        <div>
+                            <span
+                                style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">Confidence
+                                Level</span>
+                            <div id="feedback-confidence" style="font-size: 1.2rem; font-weight: 600;">Medium</div>
+                        </div>
+                        <div id="excellent-toast" class="hidden"
+                            style="margin-left: auto; color: var(--success-color); font-weight: 600; display: flex; align-items: center; gap: 0.5rem; background: rgba(52, 199, 89, 0.1); padding: 0.5rem 1rem; border-radius: 20px;">
+                            🎉 Excellent Answer!
+                        </div>
+                    </div>
+                    <div class="feedback-details">
+                        <div class="feedback-group strengths">
+                            <h4><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd"
+                                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                        clip-rule="evenodd" />
+                                </svg> Strengths</h4>
+                            <p id="feedback-strengths">...</p>
+                        </div>
+                        <div class="feedback-group weaknesses">
+                            <h4><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd"
+                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                        clip-rule="evenodd" />
+                                </svg> Areas for Improvement</h4>
+                            <p id="feedback-improvements">...</p>
+                        </div>
+                        <div class="feedback-group ideal-answer">
+                            <h4><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                                    <path
+                                        d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z" />
+                                </svg> Ideal Answer</h4>
+                            <p id="feedback-ideal">...</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                        <input type="text" id="custom-followup-input"
+                            placeholder="Optional: Request specific follow-up..." class="modern-input"
+                            style="flex: 1; min-width: 200px;">
+                        <button id="custom-followup-btn" class="secondary-btn">Ask Custom Follow-up</button>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button id="next-question-btn" class="primary-btn" style="flex: 1;">Ask Next Question</button>
+                        <button id="end-interview-btn" class="danger-btn">End Session</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="timer-display" class="hidden"
+                style="text-align: right; color: var(--danger-color); font-weight: bold; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                Time Remaining: <span id="time-left">60</span>s
+            </div>
+            <div class="input-area">
+                <textarea id="answer-input" placeholder="Type your answer here..." rows="4"></textarea>
+                <div class="input-actions">
+                    <span class="hint">Be concise and elaborate on key concepts.</span>
+                    <button id="submit-answer-btn" class="primary-btn submit-btn" disabled>
+                        <span>Submit Answer</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- FINAL REPORT SCREEN -->
+        <main id="report-screen" class="screen hidden">
+            <div id="report-container">
+                <header class="app-header">
+                    <h1>Session Complete</h1>
+                    <p>Here is your performance summary.</p>
+                </header>
+
+                <div class="glass-card setup-card report-card">
+                    <div class="report-header">
+                        <div class="final-score-ring">
+                            <span id="final-average-score">0</span>
+                        </div>
+                        <h2>Overall Assessment</h2>
+                        <div class="report-stats">
+                            <span id="stat-total">Total Questions: 0</span> &bull;
+                            <span id="stat-breakdown">CV: 0 | General: 0</span>
+                        </div>
+                    </div>
+
+                    <div class="report-block">
+                        <h3>Performance Summary</h3>
+                        <p id="final-summary">Evaluating...</p>
+                    </div>
+
+                    <div class="report-block">
+                        <h3>Weak Areas Identified</h3>
+                        <ul id="final-weaknesses">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+
+                    <div class="report-block">
+                        <h3>Improvement Suggestions</h3>
+                        <p id="final-suggestions">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card setup-card report-card" style="margin-top: 1rem; padding: 1.5rem;">
+                <div style="display: flex; gap: 1rem;">
+                    <button id="download-report-btn" class="secondary-btn">Download PDF Report</button>
+                    <button id="restart-btn" class="primary-btn outline-btn" style="flex: 1;">Start New Session</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- PERMISSION MODAL -->
+        <div id="permission-modal" class="modal-overlay hidden">
+            <div class="glass-card modal-card fade-in-up">
+                <div class="modal-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
+                <h3 id="permission-text">Do you want to proceed?</h3>
+                <div class="modal-actions">
+                    <button id="permission-yes-btn" class="primary-btn">Yes</button>
+                    <button id="permission-no-btn" class="secondary-btn outline-btn">No</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HIDDEN PRINT TEMPLATE -->
+        <div id="report-template"
+            style="display: none; background: white; color: black; font-family: Arial, sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; line-height: 1.6;">
+            <h1 style="text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px;">SV
+                InterviewMate &ndash; Interview Report</h1>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="font-size: 2.5rem; margin: 0;">Score: <span id="print-score">0</span> / 10</h2>
+            </div>
+
+            <h3 style="color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 5px;">1. Overall Summary</h3>
+            <p id="print-summary" style="margin-bottom: 20px;">...</p>
+
+            <h3 style="color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 5px;">2. Strengths</h3>
+            <p id="print-strengths" style="margin-bottom: 20px;">...</p>
+
+            <h3 style="color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 5px;">3. Areas for Improvement
+            </h3>
+            <p id="print-improvements" style="margin-bottom: 20px;">...</p>
+
+            <h3 style="color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 5px;">4. Key Knowledge Gaps</h3>
+            <p id="print-gaps" style="margin-bottom: 20px;">...</p>
+
+            <h3 style="color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 5px;">5. Improvement Suggestions
+            </h3>
+            <p id="print-suggestions" style="margin-bottom: 20px;">...</p>
+
+            <h3 style="color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 5px;">6. Final Evaluation</h3>
+            <p id="print-evaluation" style="margin-bottom: 20px;">...</p>
+        </div>
+
+    </div>
+
+    <script type="module" src="app.js?v=11"></script>
+</body>
+
+</html>
